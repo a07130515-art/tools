@@ -1,0 +1,44 @@
+# ===== 敏感檔案（絕不進版控）=====
+# 環境變數（保留 .env.example 當範本）
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# 密碼／金鑰／憑證
+token.txt
+*_pass.txt
+*.pass
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+
+# ===== 備份／壓縮檔 =====
+*.7z
+*.zip
+*.rar
+*.bak
+*.backup
+
+# ===== 資料庫檔（含 SQLite 的 wal/shm）=====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ===== 系統／編輯器雜項 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.vscode/
+*.log
+
+# ===== Claude Code 本機設定（別把個人設定推上公開 repo）=====
+.claude/settings.local.json
