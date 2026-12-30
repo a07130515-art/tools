@@ -7,21 +7,21 @@
 <script>
 {const $=i=>document.getElementById(i),K="jiugong-key",say=t=>$("m").textContent=t,own=matchMedia("(display-mode: standalone)").matches;
 const pick=s=>{const m=/(?:#k=|^)([\w-]{43})$/.exec(String(s).trim());return m&&m[1]};
-let key=null,ev=null,busy=false;try{key=localStorage.getItem(K)}catch(e){}
-const h=pick(location.hash);if(h){key=h;try{localStorage.setItem(K,h)}catch(e){}history.replaceState(null,"",location.pathname)}
+let key=null,ev=null,busy=false,fresh=false;try{key=localStorage.getItem(K)}catch(e){}
+const h=pick(location.hash);if(h){key=h;fresh=true;try{localStorage.setItem(K,h)}catch(e){}history.replaceState(null,"",location.pathname)}
 const ready="serviceWorker"in navigator?navigator.serviceWorker.register("sw.js").then(r=>{r.update().catch(()=>{});return navigator.serviceWorker.ready}):Promise.resolve();
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 async function open_(){if(busy)return;busy=true;say("打開中…");let html;
  try{const d=new Uint8Array(await(await fetch("data.bin")).arrayBuffer()),k=await crypto.subtle.importKey("raw",b64(key),"AES-GCM",false,["decrypt"]);
   const z=await crypto.subtle.decrypt({name:"AES-GCM",iv:d.slice(0,12)},k,d.slice(12));html=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}
- catch(e){busy=false;if(e&&e.name==="OperationError"){try{localStorage.removeItem(K)}catch(_){}key=null;lock("鑰匙不對，請重新掃一次九宮 APP「說明」頁的圖碼。")}else say("沒有打開，請連上網路再試一次。");return}
+ catch(e){busy=false;if(e&&e.name==="OperationError"){try{localStorage.removeItem(K)}catch(_){}key=null;lock("鑰匙不對，請重新掃一次九宮 APP「說明」頁的圖碼。")}else {say("沒有打開，請連上網路再試一次。");$("go").hidden=false}return}
  document.open();document.write(html);document.close()}
 function lock(t){say(t);$("ask").hidden=false;$("ins").hidden=$("go").hidden=true}
-function show(){if(own){open_();return}$("go").hidden=false;$("ins").hidden=!ev;say(ev?"按「安裝到這台」，桌面就會有圖示。":"還沒看到安裝按鈕時，點瀏覽器右上角三個點，選「加到主畫面」，再選「安裝」。")}
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(key&&!own)show()});
+function show(){if(own||!fresh){open_();return}$("go").hidden=false;$("ins").hidden=!ev;say(ev?"按「安裝到這台」，桌面就會有圖示。":"還沒看到安裝按鈕時，點瀏覽器右上角三個點，選「加到主畫面」，再選「安裝」。")}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(key&&!own&&fresh)show()});
 addEventListener("appinstalled",()=>{ev=null;$("ins").hidden=true;say("裝好了。先從桌面的圖示打開一次，之後沒有網路也能用。")});
 $("ins").onclick=async()=>{if(!ev)return;const e=ev;ev=null;await ready.catch(()=>{});e.prompt();const r=await e.userChoice;if(r.outcome!=="accepted")say("沒有安裝。要裝的話，重新整理這一頁再按一次。");$("ins").hidden=true};
-$("go").onclick=open_;$("k").oninput=e=>{const k=pick(e.target.value);if(k){key=k;try{localStorage.setItem(K,k)}catch(_){}$("ask").hidden=true;show()}};
+$("go").onclick=open_;$("k").oninput=e=>{const k=pick(e.target.value);if(k){key=k;fresh=true;try{localStorage.setItem(K,k)}catch(_){}$("ask").hidden=true;show()}};
 key?show():lock("這是私人工具。請用手機掃九宮 APP「說明」頁的安裝圖碼。")}
 </script></body></html>
